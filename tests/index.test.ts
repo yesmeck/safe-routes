@@ -14,6 +14,17 @@ test('$path + params', () => {
   expect($path('/posts/:id', { id: 1 })).toBe('/posts/1');
 });
 
+test('$path encodes named parameters as individual path segments', () => {
+  expect($path('/bands/:id', { id: 'AC/DC' })).toBe('/bands/AC%2FDC');
+  expect($path('/bands/:id', { id: 'C#' }, { tab: 'songs' })).toBe(
+    '/bands/C%23?tab=songs',
+  );
+  expect($path('/posts/:id.json', { id: 'a b?' })).toBe('/posts/a%20b%3F.json');
+  expect($path('/posts/:id?', { id: 'a%20b' })).toBe('/posts/a%2520b');
+  expect($path('/users/:id', { id: 'a+b@example.com' })).toBe('/users/a+b@example.com');
+  expect($path('/files/*', { '*': 'a/b' })).toBe('/files/a/b');
+});
+
 test('$path + params + escape periods', () => {
   expect($path('/posts/:id.json', { id: 1 })).toBe('/posts/1.json');
 });
