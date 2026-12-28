@@ -31,7 +31,9 @@ export function $path(route: string, ...paramsOrQuery: Array<any>) {
       if (fragment.indexOf(':') > -1) {
         let [paramName, extension] = fragment.slice(1).split('.');
         if (paramName in params && params[paramName] !== undefined) {
-          return params[paramName] + (extension ? '.' + extension : '');
+          // Keep valid segment characters like + and @, but escape URL delimiters.
+          const value = encodeURI(params[paramName]).replace(/[/?#]/g, encodeURIComponent);
+          return value + (extension ? '.' + extension : '');
         }
         return null
       }
